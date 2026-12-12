@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Enseignant — FSTSBZ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-logo">FST</div>
+                <div class="brand-text">
+                    <h2>Gestion des Notes</h2>
+                    <span>Espace Enseignant</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active">Dashboard & Saisie</a>
+            </nav>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">Déconnexion</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+        <div th:if="${param.loginSuccess}" class="alert alert-success">
+            Connexion réussie · Espace Enseignant
+        </div>
+        <div th:if="${param.saved}" class="alert alert-success">
+            Note enregistrée et moyenne mise à jour !
+        </div>
+
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1><span class="dot"></span> <span th:text="'Enseignant : ' + ${prof.nomComplet}"></span></h1>
+                <p>Saisie des notes DS, TP et Examen par matière</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="pill-user" th:text="${prof.email}"></span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn-sm btn-outline">Déconnexion</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Saisie des notes</h2>
+                <form th:action="@{/enseignant/dashboard}" method="get">
+                    <select name="matiereId" class="form-control" onchange="this.form.submit()">
+                        <option th:each="m : ${matieres}"
+                                th:value="${m.id}"
+                                th:text="${m.nom + ' (' + m.classe + ' - S' + m.semestre + ')'}"
+                                th:selected="${selectedMatiere != null and m.id == selectedMatiere.id}">
+                        </option>
+                    </select>
+                </form>
+            </div>
+
+            <table th:if="${selectedMatiere != null}">
+                <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>DS (20%)</th>
+                    <th>TP (20%)</th>
+                    <th>Examen (60%)</th>
+                    <th>Moyenne / 20</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ligne : ${lignes}">
+                    <form th:action="@{/enseignant/notes/enregistrer}" method="post">
+                        <input type="hidden" name="etudiantId" th:value="${ligne.etudiant.id}">
+                        <input type="hidden" name="matiereId" th:value="${selectedMatiere.id}">
+                        <td th:text="${ligne.etudiant.nomComplet}"></td>
+                        <td><input type="number" step="0.25" min="0" max="20" name="ds" th:value="${ligne.note.ds}" class="form-control" style="width:90px;"></td>
+                        <td><input type="number" step="0.25" min="0" max="20" name="tp" th:value="${ligne.note.tp}" class="form-control" style="width:90px;"></td>
+                        <td><input type="number" step="0.25" min="0" max="20" name="examen" th:value="${ligne.note.examen}" class="form-control" style="width:90px;"></td>
+                        <td><strong th:text="${#numbers.formatDecimal(ligne.note.moyenne, 1, 2)}"></strong></td>
+                        <td>
+                            <span class="badge-status"
+                                  th:classappend="${ligne.note.statut == 'Validé'} ? 'status-valide' : 'status-rattrapage'"
+                                  th:text="${ligne.note.statut}"></span>
+                        </td>
+                        <td><button type="submit" class="btn-sm btn-orange">Enregistrer</button></td>
+                    </form>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

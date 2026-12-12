@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion — Gestion des Étudiants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="badge-fst">FST Sidi Bouzid</span>
+            <h1>Gestion des Étudiants</h1>
+            <p>Connectez-vous à votre espace académique</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Login ou mot de passe incorrect. Vérifiez vos identifiants.
+        </div>
+        <div th:if="${param.registered}" class="alert alert-success">
+            Compte créé avec succès ! Vous pouvez maintenant vous connecter.
+        </div>
+        <div th:if="${param.reset}" class="alert alert-success">
+            Mot de passe réinitialisé avec succès !
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Vous avez été déconnecté.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="profil">Choisir le profil (indicatif)</label>
+                <select id="profil" class="form-control">
+                    <option value="ADMIN">Administrateur</option>
+                    <option value="ENSEIGNANT">Enseignant</option>
+                    <option value="ETUDIANT">Étudiant</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Email / Login</label>
+                <input type="text" id="username" name="username" class="form-control"
+                       placeholder="ex: admin@fstsbz.tn" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="••••••••" required>
+                    <button type="button" class="toggle-eye" onclick="togglePwd('password', this)"
+                            title="Afficher / Masquer le mot de passe">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Se connecter</button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/mot-de-passe-oublie}">Mot de passe oublié ?</a>
+            <a th:href="@{/inscription}">Créer un compte (Inscription)</a>
+        </div>
+
+        
+    </div>
+</div>
+
+<script>
+    function togglePwd(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+            btn.style.color = "#e83256";
+        } else {
+            input.type = "password";
+            btn.style.color = "#6b7280";
+        }
+    }
+</script>
+</body>
+</html>

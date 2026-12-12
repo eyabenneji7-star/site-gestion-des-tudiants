@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://fstsbz.tn/scolarite/soap"
+           xmlns:tns="http://fstsbz.tn/scolarite/soap"
+           elementFormDefault="qualified">
+
+    <xs:element name="getMoyenneRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="email" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="getMoyenneResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="nomComplet" type="xs:string"/>
+                <xs:element name="classe" type="xs:string"/>
+                <xs:element name="moyenne" type="xs:double"/>
+                <xs:element name="mention" type="xs:string"/>
+                <xs:element name="statut" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

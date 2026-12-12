@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription — Gestion des Étudiants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="badge-fst">FST Sidi Bouzid</span>
+            <h1>Créer un compte</h1>
+            <p>Inscription Étudiant ou Enseignant</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/inscription}" method="post">
+            <div class="form-group">
+                <label>Nom & Prénom</label>
+                <input type="text" name="nomComplet" class="form-control" placeholder="Ex: Eya Ben Neji" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email universitaire</label>
+                <input type="email" name="email" class="form-control" placeholder="nom@fstsbz.tn" required>
+            </div>
+
+            <div class="form-group">
+                <label>Rôle</label>
+                <select name="role" id="roleSelect" class="form-control" onchange="toggleFields()">
+                    <option value="ETUDIANT">Étudiant</option>
+                    <option value="ENSEIGNANT">Enseignant</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="classeGroup">
+                <label>Classe / Filière</label>
+                <select name="classe" class="form-control">
+                    <option value="LSI2">LSI2</option>
+                    <option value="SI3">SI3</option>
+                    <option value="LSI1">LSI1</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="specGroup" style="display:none;">
+                <label>Spécialité</label>
+                <input type="text" name="specialite" class="form-control" placeholder="Ex: Génie Logiciel">
+            </div>
+
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <div class="password-wrapper">
+                    <input type="password" id="regPwd" name="password" class="form-control" placeholder="Choisir un mot de passe" required>
+                    <button type="button" class="toggle-eye" onclick="togglePwd('regPwd', this)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">S'inscrire</button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/login}">← Retour à la connexion</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleFields() {
+        const role = document.getElementById("roleSelect").value;
+        document.getElementById("classeGroup").style.display = (role === "ETUDIANT") ? "block" : "none";
+        document.getElementById("specGroup").style.display = (role === "ENSEIGNANT") ? "block" : "none";
+    }
+    function togglePwd(id, btn) {
+        const inp = document.getElementById(id);
+        inp.type = inp.type === "password" ? "text" : "password";
+        btn.style.color = inp.type === "text" ? "#e83256" : "#6b7280";
+    }
+</script>
+</body>
+</html>

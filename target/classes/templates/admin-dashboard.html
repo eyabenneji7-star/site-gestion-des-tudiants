@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Administrateur — FSTSBZ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-logo">FST</div>
+                <div class="brand-text">
+                    <h2>Gestion des Notes</h2>
+                    <span>Année universitaire 2026/2027</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#classement" class="active">Dashboard & Classement</a>
+                <a href="#gestion-etudiants">Gestion des étudiants</a>
+                <a href="#gestion-enseignants">Gestion des enseignants</a>
+                <a href="#gestion-matieres">Gestion des matières</a>
+                <a th:href="@{/ws/etudiants.wsdl}" target="_blank">Web Service SOAP (WSDL)</a>
+            </nav>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">Déconnexion</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+        <div th:if="${param.loginSuccess}" class="alert alert-success">
+            Connexion réussie · Espace Administrateur
+        </div>
+        <div th:if="${param.added}" class="alert alert-success">
+            Élément ajouté avec succès !
+        </div>
+        <div th:if="${param.deleted}" class="alert alert-success">
+            Suppression effectuée.
+        </div>
+
+        <div class="topbar">
+            <div class="topbar-title">
+                <h1><span class="dot"></span> Dashboard Administrateur</h1>
+                <p>Vue générale, gestion des comptes, matières et classement (Rotba)</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="pill-user" th:text="'Administrateur · ' + ${admin.email}"></span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn-sm btn-outline">Déconnexion</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${nbEtudiants}">0</div>
+                <div class="kpi-label">Étudiants</div>
+                <div class="kpi-sub">Total inscrits</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${nbEnseignants}">0</div>
+                <div class="kpi-label">Enseignants</div>
+                <div class="kpi-sub">Corps enseignant</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${nbMatieres}">0</div>
+                <div class="kpi-label">Matières</div>
+                <div class="kpi-sub">Modules actifs</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${nbNotes}">0</div>
+                <div class="kpi-label">Notes saisies</div>
+                <div class="kpi-sub">Notes enregistrées</div>
+            </div>
+        </div>
+
+        <div class="panel" id="classement">
+            <div class="panel-header">
+                <h2>Vue Générale, Classes & Rang des Étudiants (Rotba)</h2>
+                <form th:action="@{/admin/dashboard}" method="get" style="display:flex; gap:8px;">
+                    <input type="text" name="search" th:value="${search}" placeholder="Rechercher..." class="form-control" style="padding:7px 12px;">
+                    <select name="classe" class="form-control" style="padding:7px 12px;">
+                        <option value="">Toutes classes</option>
+                        <option value="LSI2" th:selected="${selectedClasse == 'LSI2'}">LSI2</option>
+                        <option value="SI3" th:selected="${selectedClasse == 'SI3'}">SI3</option>
+                    </select>
+                    <button type="submit" class="btn-sm btn-orange">Filtrer</button>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Rang</th>
+                    <th>ID</th>
+                    <th>Étudiant</th>
+                    <th>Classe</th>
+                    <th>DS</th>
+                    <th>TP</th>
+                    <th>Examen</th>
+                    <th>Moyenne / 20</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${classement}">
+                    <td><strong th:text="'#' + ${row.rang}"></strong></td>
+                    <td th:text="${row.etudiant.id}"></td>
+                    <td th:text="${row.etudiant.nomComplet}"></td>
+                    <td th:text="${row.etudiant.classe}"></td>
+                    <td th:text="${row.ds}"></td>
+                    <td th:text="${row.tp}"></td>
+                    <td th:text="${row.examen}"></td>
+                    <td><strong th:text="${#numbers.formatDecimal(row.moyenne, 1, 2)}"></strong></td>
+                    <td>
+                        <span class="badge-status"
+                              th:classappend="${row.statut == 'Validé'} ? 'status-valide' : 'status-rattrapage'"
+                              th:text="${row.statut}"></span>
+                    </td>
+                    <td style="display:flex; gap:6px;">
+                        <a th:href="@{'/admin/bulletin/' + ${row.etudiant.id}}" class="btn-sm btn-orange">Bulletin</a>
+                        <form th:action="@{'/admin/utilisateurs/supprimer/' + ${row.etudiant.id}}" method="post"
+                              onsubmit="return confirm('Supprimer cet étudiant ?');">
+                            <button type="submit" class="btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="gestion-etudiants">
+            <div class="panel-header">
+                <h2>Ajouter un Étudiant</h2>
+            </div>
+            <form th:action="@{/admin/etudiants/ajouter}" method="post" class="inline-form">
+                <input type="text" name="nomComplet" class="form-control" placeholder="Nom complet" required>
+                <input type="email" name="email" class="form-control" placeholder="Email (@fstsbz.tn)" required>
+                <input type="password" name="password" class="form-control" placeholder="Mot de passe" required>
+                <select name="classe" class="form-control">
+                    <option value="LSI2">LSI2</option>
+                    <option value="SI3">SI3</option>
+                </select>
+                <button type="submit" class="btn-primary">+ Ajouter Étudiant</button>
+            </form>
+        </div>
+
+        <div class="panel" id="gestion-enseignants">
+            <div class="panel-header">
+                <h2>Ajouter un Enseignant</h2>
+            </div>
+            <form th:action="@{/admin/enseignants/ajouter}" method="post" class="inline-form">
+                <input type="text" name="nomComplet" class="form-control" placeholder="Nom complet" required>
+                <input type="email" name="email" class="form-control" placeholder="Email (@fstsbz.tn)" required>
+                <input type="password" name="password" class="form-control" placeholder="Mot de passe" required>
+                <input type="text" name="specialite" class="form-control" placeholder="Spécialité (ex: Java / IA)" required>
+                <button type="submit" class="btn-primary">+ Ajouter Enseignant</button>
+            </form>
+        </div>
+
+        <div class="panel" id="gestion-matieres">
+            <div class="panel-header">
+                <h2>Gestion des Matières</h2>
+            </div>
+            <form th:action="@{/admin/matieres/ajouter}" method="post" class="inline-form" style="margin-bottom:18px;">
+                <input type="text" name="nom" class="form-control" placeholder="Nom de la matière" required>
+                <input type="number" step="0.5" name="coefficient" class="form-control" placeholder="Coefficient (ex: 2.5)" required>
+                <select name="semestre" class="form-control">
+                    <option value="1">Semestre 1</option>
+                    <option value="2">Semestre 2</option>
+                </select>
+                <select name="classe" class="form-control">
+                    <option value="LSI2">LSI2</option>
+                    <option value="SI3">SI3</option>
+                </select>
+                <select name="enseignantId" class="form-control">
+                    <option value="">-- Enseignant --</option>
+                    <option th:each="ens : ${enseignants}" th:value="${ens.id}" th:text="${ens.nomComplet}"></option>
+                </select>
+                <button type="submit" class="btn-primary">+ Ajouter Matière</button>
+            </form>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Matière</th>
+                    <th>Coefficient</th>
+                    <th>Semestre</th>
+                    <th>Classe</th>
+                    <th>Enseignant</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${matieres}">
+                    <td th:text="${m.nom}"></td>
+                    <td th:text="${m.coefficient}"></td>
+                    <td th:text="'S' + ${m.semestre}"></td>
+                    <td th:text="${m.classe}"></td>
+                    <td th:text="${m.enseignant != null ? m.enseignant.nomComplet : 'Non affecté'}"></td>
+                    <td>
+                        <form th:action="@{'/admin/matieres/supprimer/' + ${m.id}}" method="post">
+                            <button type="submit" class="btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>
